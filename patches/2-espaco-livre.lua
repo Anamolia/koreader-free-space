@@ -4,8 +4,8 @@ Mostra o espaço livre no rodapé da pasta de livros do KOReader:
     Página 1 de 1179 · 3,0 GB livres
 
 Funciona na lista e no mosaico de capas, e também no histórico e nas coleções.
-O espaço é o do disco da pasta aberta (no Kindle, /mnt/us). O valor é lido com
-`df` e guardado por 30 segundos, para não deixar a troca de página mais lenta.
+O espaço é o do disco da pasta aberta (no Kindle, /mnt/us; no Android, /sdcard).
+O valor vem de util.diskUsage (statvfs) e é guardado por 30 segundos, para não deixar a troca de página mais lenta.
 
 Instalação: copie este arquivo para koreader/patches/ e reinicie o KOReader.
 ]]
@@ -31,7 +31,8 @@ end
 local function espacoLivre(pasta)
     if not pasta or lfs.attributes(pasta, "mode") ~= "directory" then
         -- Pastas virtuais (como a Kindle Library) usam a pasta inicial
-        pasta = G_reader_settings:readSetting("home_dir")
+        -- No Android (Bigme B6) home_dir pode não estar definida: usa a do aparelho (/sdcard)
+        pasta = G_reader_settings:readSetting("home_dir") or require("device").home_dir
         if not pasta or lfs.attributes(pasta, "mode") ~= "directory" then return end
     end
     local agora = os.time()
